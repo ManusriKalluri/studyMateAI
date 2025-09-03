@@ -9,28 +9,22 @@ import textwrap
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-# -----------------------------
 # Load API key
-# -----------------------------
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-st.set_page_config(page_title="📚 StudyMate AI", layout="wide")
-st.title("📚 StudyMate AI - Hackathon Edition")
+st.set_page_config(page_title="📚 StudyMateAI", layout="wide")
+st.title("📚 StudyMateAI")
 
-# -----------------------------
 # Tabs
-# -----------------------------
 tab1, tab2, tab3 = st.tabs(["📂 Upload & Extract", "❓ Q&A", "📝 Quiz Generator"])
 
-# -----------------------------
 # Tab 1: Upload & Extract
-# -----------------------------
 with tab1:
     st.markdown("<h3 style='color: #4B8BBE;'>📂 Upload your study materials</h3>", unsafe_allow_html=True)
     uploaded_files = st.file_uploader(
-        "Upload one or more files (PDF, TXT, Images)", 
-        type=["pdf","txt","png","jpg","jpeg"], 
+        "Upload one or more files (PDF, TXT, Images)",
+        type=["pdf","txt","png","jpg","jpeg"],
         accept_multiple_files=True
     )
 
@@ -48,11 +42,8 @@ with tab1:
                 image = Image.open(uploaded_file).convert("RGB")
                 text += pytesseract.image_to_string(image) + "\n"
         st.markdown("### 📖 Extracted Text")
-        st.text_area("", text, height=300)
+        st.text_area("Extracted Text", text, height=300, label_visibility="hidden")
 
-# -----------------------------
-# Utility functions
-# -----------------------------
 def split_text(text, chunk_size=2000):
     return textwrap.wrap(text, chunk_size)
 
@@ -67,16 +58,14 @@ def get_relevant_chunks(question, chunks, top_k=3):
 
 chunks = split_text(text, chunk_size=2000) if text else []
 
-# -----------------------------
-# Tab 2: Q&A with Columns
-# -----------------------------
+# Tab-2
 with tab2:
     st.markdown("<h3 style='color: #306998;'>❓ Ask a Question</h3>", unsafe_allow_html=True)
     col1, col2 = st.columns([1,2])
 
     with col1:
         st.markdown("**📝 Your Question:**")
-        question = st.text_input("")
+        question = st.text_input("Your Question", label_visibility="hidden")
         if st.button("Get Answer") and text and question:
             with st.spinner("🤖 Thinking..."):
                 selected_chunks = get_relevant_chunks(question, chunks, top_k=3)
@@ -94,13 +83,14 @@ with tab2:
 
     with col2:
         if 'answer' in locals():
-            st.markdown("<div style='background-color:#FFFACD; padding:10px; border-radius:5px;'>"
-                        "<h4>💡 Answer:</h4></div>", unsafe_allow_html=True)
+            st.markdown(
+                "<div style='background-color:#FFFACD; padding:10px; border-radius:5px;'>"
+                "<h4>💡 Answer:</h4></div>",
+                unsafe_allow_html=True
+            )
             st.write(answer)
 
-# -----------------------------
-# Tab 3: Quiz Generator with Columns
-# -----------------------------
+# Tab 3: Quiz Generator
 with tab3:
     st.markdown("<h3 style='color: #FFD43B;'>📝 Generate Quiz</h3>", unsafe_allow_html=True)
     col1, col2 = st.columns([1,2])
@@ -125,6 +115,9 @@ with tab3:
 
     with col2:
         if 'quiz_content' in locals():
-            st.markdown("<div style='background-color:#E0FFFF; padding:10px; border-radius:5px;'>"
-                        "<h4>✅ Quiz Generated:</h4></div>", unsafe_allow_html=True)
+            st.markdown(
+                "<div style='background-color:#E0FFFF; padding:10px; border-radius:5px;'>"
+                "<h4>✅ Quiz Generated:</h4></div>",
+                unsafe_allow_html=True
+            )
             st.write(quiz_content)
